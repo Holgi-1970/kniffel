@@ -54,7 +54,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .top button{background:none;color:var(--mut);padding:6px}
 #banner{text-align:center;font-weight:700;font-size:18px;margin:10px 0 2px;min-height:26px}
 #banner.me{color:var(--gold)}
-.stage{position:relative;height:calc(var(--s) * 2.5);margin:6px 0 4px;border-radius:20px;background:radial-gradient(ellipse at 50% 40%,#2f6b4d 0%,#1d4a35 70%);box-shadow:inset 0 0 30px #0007;display:flex;align-items:center;justify-content:center;gap:calc(var(--s) * .16);perspective:700px}
+.stage{position:relative;height:calc(var(--s) * 2.5);margin:16px 9px 6px;border-radius:22px;background:repeating-radial-gradient(circle at 30% 40%,#ffffff07 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 35%,#3a8a60 0%,#1f5a3f 62%,#153f2c 100%);box-shadow:inset 0 0 46px #000b,0 0 0 6px #7a4f2c,0 0 0 9px #4d2f19,0 12px 20px 9px #0009;display:flex;align-items:center;justify-content:center;gap:calc(var(--s) * .16);perspective:700px}
 .die{width:var(--s);height:var(--s);position:relative;transition:transform .25s,filter .25s;opacity:.35}
 .die.rolled{opacity:1}
 .die.mine.rolled{cursor:pointer}
@@ -79,18 +79,35 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .die.held .tag{opacity:1}
 #roll{margin-top:14px}
 
-.tw{overflow-x:auto;margin:12px -16px 0;padding:0 16px}
+.pad{position:relative;margin:44px 2px 34px;padding:34px 0 8px;border-radius:6px 6px 0 0;background:linear-gradient(#f7f2e0,#f1e9cf);color:#2a2418;border-top:8px solid #b3392b;box-shadow:0 7px 0 -2px #e8dfbf,0 14px 0 -4px #d9cda6,0 24px 28px -2px #000b,inset 0 0 50px #c9b97a55}
+.pad::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;background:linear-gradient(90deg,#00000014,transparent 6%,transparent 94%,#0000000f)}
+.holes{position:absolute;left:10px;right:10px;top:7px;height:20px;background:radial-gradient(circle at 10px 10px,#14231c 0 4.5px,#0007 5px,transparent 6px) 0 0/20px 20px repeat-x;pointer-events:none}
+.rings{position:absolute;left:10px;right:10px;top:-24px;height:40px;z-index:5;pointer-events:none;background:linear-gradient(90deg,transparent 0 6px,#5b6068 6px,#e6eaee 8px,#8c929a 10px,#4a4f56 12px,transparent 12px) 0 0/20px 40px repeat-x;border-radius:6px;filter:drop-shadow(0 3px 2px #0008)}
+.ptitle{display:flex;justify-content:space-between;align-items:baseline;padding:0 14px 6px;font-family:Georgia,"Times New Roman",serif}
+.ptitle b{font-size:24px;letter-spacing:5px;color:#b3392b;text-shadow:1px 1px 0 #fff8}
+.ptitle span{font-size:12px;letter-spacing:2px;color:#8a7b52;text-transform:uppercase}
+.tear{position:absolute;left:0;right:0;bottom:-9px;height:9px;background:linear-gradient(135deg,#f1e9cf 25%,transparent 25%) -8px 0/16px 16px,linear-gradient(225deg,#f1e9cf 25%,transparent 25%) -8px 0/16px 16px;filter:drop-shadow(0 3px 2px #0006)}
+.tw{overflow-x:auto;margin:0;padding:0 8px 4px;background:transparent}
 table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
-th,td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-size:12px;color:var(--mut);position:sticky;top:0;background:var(--bg)}
-th.cur{color:var(--gold)}
-td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--bg);z-index:2;padding-left:2px;min-width:104px}
-td.me{background:#ffffff0d}
-td.can{color:#ffffff66;cursor:pointer}
-td.can.hot{color:var(--ok);font-weight:700}
-td.sel{background:var(--gold);color:#2b2208;font-weight:800;border-radius:8px}
-tr.sum td{color:var(--mut);font-size:12px}
-tr.tot td{font-weight:800;font-size:16px;color:var(--gold);border-bottom:0}
+th,td{padding:4px 6px;text-align:center;border-bottom:1px solid #d6c9a0;border-right:1px solid #e6dcbc;white-space:nowrap;height:37px}
+th{font-size:12px;font-weight:800;color:#6b5d3a;position:sticky;top:0;background:#f4eed9;height:34px;letter-spacing:.3px}
+th.cur{color:#b3392b;box-shadow:inset 0 -3px 0 #b3392b}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#f4eed9;z-index:2;padding-left:4px;min-width:108px;font-family:Georgia,"Times New Roman",serif;font-weight:700;color:#4a3d22;border-right:2px solid #cbbd8d}
+td.me{background:rgba(255,222,100,.22)}
+td.can{color:#8b8f96;font-style:italic;cursor:pointer}
+td.can.hot{color:#3f7d57;font-weight:800}
+td.sel{background:#ffe066;color:#2a2418;font-style:normal;font-weight:900;box-shadow:0 0 0 2px #e0b400 inset}
+tr.sum td{color:#8a7b52;font-size:12px;height:30px}
+tr.tot td{font-weight:900;font-size:19px;color:#b3392b;font-family:Georgia,serif;border-bottom:0;height:44px}
+.ink{display:inline-block;vertical-align:middle;overflow:visible}
+.ink path{fill:none;stroke:#1c3d9c;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 .4px #1c3d9c88)}
+.ink path.w{stroke-dasharray:1 1;stroke-dashoffset:1.02;animation:wr .5s cubic-bezier(.4,.1,.5,1) forwards}
+@keyframes wr{to{stroke-dashoffset:0}}
+td.fresh{background:rgba(255,224,102,.45)}
+@keyframes flash{0%{background:#ffe06688}100%{background:transparent}}
+#kn{position:fixed;left:0;right:0;top:26%;text-align:center;font-size:56px;font-weight:900;letter-spacing:2px;color:#f2c14e;text-shadow:0 4px 0 #8a5a00,0 0 34px #f2c14e;pointer-events:none;opacity:0;z-index:70}
+#kn.on{animation:kn 2s ease-out}
+@keyframes kn{0%{opacity:0;transform:scale(.3) rotate(-8deg)}15%{opacity:1;transform:scale(1.25) rotate(3deg)}30%{transform:scale(1) rotate(0)}80%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
 #bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);display:none;z-index:20}
 #bar.on{display:block}
 #bar .btn{max-width:488px;margin:0 auto}
@@ -152,10 +169,17 @@ tr.tot td{font-weight:800;font-size:16px;color:var(--gold);border-bottom:0}
   <div class="stage" id="stage"></div>
   <button class="btn" id="roll">Würfeln</button>
   <button class="btn sec" id="skip" style="display:none">Zug überspringen (Spieler offline)</button>
-  <div class="tw"><table id="tbl"></table></div>
+  <div class="pad">
+    <div class="rings"></div>
+    <div class="holes"></div>
+    <div class="ptitle"><b>KNIFFEL</b><span>Spielblock</span></div>
+    <div class="tw"><table id="tbl"></table></div>
+    <div class="tear"></div>
+  </div>
 </div>
 <div id="bar"><button class="btn" id="commit"></button></div>
 
+<div id="kn">KNIFFEL! 🎉</div>
 <div id="over"><div class="box">
   <h2 id="ovT">Spiel beendet</h2>
   <div id="ovList"></div>
@@ -193,7 +217,7 @@ function show(id) { document.querySelectorAll('.screen').forEach((s) => s.classL
 function handle(m) {
   if (m.t === 'err') return toast(m.msg);
   if (m.t === 'lobby') {
-    room = null; me = -1; sel = null; $('#over').classList.remove('on');
+    room = null; me = -1; sel = null; shown.clear(); tableReady = false; $('#over').classList.remove('on');
     prev = { turn: -1, rolls: 0, dice: [0,0,0,0,0], held: [false,false,false,false,false], state: '' };
     renderLobby(m.rooms);
     show('s-lobby');
@@ -236,7 +260,7 @@ $('#codeIn').onkeydown = (e) => { if (e.key === 'Enter') $('#joinCode').click();
 function onRoom(r, i) {
   const old = room;
   room = r; me = i;
-  if (r.state === 'lobby') { renderWait(); show('s-room'); prev.state = 'lobby'; return; }
+  if (r.state === 'lobby') { shown.clear(); tableReady = false; renderWait(); show('s-room'); prev.state = 'lobby'; return; }
   if (!old || prev.state === 'lobby' || !$('#s-game').classList.contains('on')) { show('s-game'); }
   renderGame(old);
   prev.state = r.state;
@@ -311,8 +335,40 @@ function updateDice(old) {
       } else setCube(i, v, false);
     }
   }
-  if (rolledNow && (g.rolls !== prev.rolls || g.turn !== prev.turn) && navigator.vibrate) navigator.vibrate([20, 40, 20]);
+  const newThrow = rolledNow && (g.rolls !== prev.rolls || g.turn !== prev.turn);
+  if (newThrow && navigator.vibrate) navigator.vibrate([20, 40, 20]);
+  if (newThrow && g.dice[0] > 0 && g.dice.every((v) => v === g.dice[0])) {
+    setTimeout(() => { const k = $('#kn'); k.classList.remove('on'); void k.offsetWidth; k.classList.add('on'); if (navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 120]); }, 1000);
+  }
   prev.turn = g.turn; prev.rolls = g.rolls; prev.dice = g.dice.slice(); prev.held = g.held.slice();
+}
+
+
+/* ---------- Handschrift ---------- */
+const DG = {
+  0: 'M5 1C1 1 1 15 5 15C9 15 9 1 5 1',
+  1: 'M3 4L5.5 1L5.5 15',
+  2: 'M1.5 4C2 .5 8.5 .5 8.5 4.5C8.5 8 3 10.5 1.5 15L9 15',
+  3: 'M1.5 2C5 0 9 2 8 5C7.5 7 5 7.5 4.5 7.5C8.5 8 9.5 11 8 13.5C6.5 16 2.5 15.5 1 13',
+  4: 'M7.5 15L7.5 1L1 10.5L9.5 10.5',
+  5: 'M8.5 1L2.5 1L2 7C5 5.5 9 7 9 10.5C9 14 5 16 1.5 13.5',
+  6: 'M8 2C4 0 1.5 5 1.5 10C1.5 16 8.5 16 8.5 11C8.5 7 3 6.5 1.5 10',
+  7: 'M1 1L9 1L4.5 15',
+  8: 'M5 8C1 7 1.5 1 5 1C8.5 1 9 7 5 8C.5 9 .5 15 5 15C9.5 15 9.5 9 5 8',
+  9: 'M8.5 6C8.5 1 1.5 1 1.5 4.5C1.5 8 8.5 8.5 8.5 5C8.5 10 7 14 2.5 15'
+};
+const shown = new Map();   // "spieler:feld" -> Startzeit der Schreibanimation (0 = ohne Animation)
+let tableReady = false;
+function ink(v, key, elapsed) {
+  const str = String(v);
+  let rot = 0; for (const ch of key) rot += ch.charCodeAt(0);
+  rot = (rot % 7) - 3;
+  let h = `<svg class="ink" viewBox="-1 -1 ${str.length * 11 + 1} 18" height="22" width="${str.length * 13 + 2}" style="transform:rotate(${rot}deg)">`;
+  [...str].forEach((ch, i) => {
+    const anim = elapsed == null ? '' : ` class="w" style="animation-delay:${(i * 0.42 - elapsed / 1000).toFixed(3)}s"`;
+    h += `<path${anim} pathLength="1" transform="translate(${i * 11} 0)" d="${DG[ch]}"/>`;
+  });
+  return h + '</svg>';
 }
 
 /* ---------- Spiel ---------- */
@@ -356,7 +412,12 @@ function renderTable(myTurn) {
     let r = `<tr><td>${R.LABEL[c]}</td>`;
     room.players.forEach((p, i) => {
       const v = p.scores[c];
-      if (v !== undefined) r += `<td class="${i === me ? 'me' : ''}">${v}</td>`;
+      if (v !== undefined) {
+        const key = i + ':' + c;
+        if (!shown.has(key)) shown.set(key, tableReady ? Date.now() : 0);
+        const st = shown.get(key), el = st && Date.now() - st < 1800 ? Date.now() - st : null;
+        r += `<td class="${i === me ? 'me' : ''}${el !== null ? ' fresh' : ''}">${ink(v, key, el)}</td>`;
+      }
       else if (i === me && canPick) {
         const pot = R.calc(c, g.dice);
         r += `<td class="me can ${pot > 0 ? 'hot' : ''} ${sel === c ? 'sel' : ''}" data-c="${c}">${pot}</td>`;
@@ -370,6 +431,7 @@ function renderTable(myTurn) {
   R.CATS.slice(6).forEach((c) => { h += row(c); });
   h += '<tr class="tot"><td>Gesamt</td>' + room.players.map((p) => `<td>${p.total}</td>`).join('') + '</tr>';
   $('#tbl').innerHTML = h;
+  tableReady = true;
 }
 $('#tbl').onclick = (e) => {
   const td = e.target.closest('td.can');
