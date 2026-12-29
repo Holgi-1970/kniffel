@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
 const R = require('./public/rules.js');
+const S = require('./schocken.js');
 
 const PORT = process.env.PORT || 3000;
 const PUB = path.join(__dirname, 'public');
@@ -50,25 +51,49 @@ function resetTurn(room) {
 
 function active(room) { return room.players.filter((p) => !p.left); }
 
-function view(room) {
-  return {
-    code: room.code, name: room.name, isPublic: room.isPublic, state: room.state,
+function view(room, i) {
+  const v = {
+    code: room.code, name: room.name, isPublic: room.isPublic, state: room.state, type: room.type,
     host: room.players.findIndex((p) => p.token === room.host),
     players: room.players.map((p) => ({
       name: p.name, connected: !!p.ws, left: p.left, scores: p.scores, ...R.totals(p.scores)
     })),
     game: room.game
   };
+  if (room.type === 'schocken' && room.sg) v.sg = S.view(room, i);
+  return v;
 }
 
 function sendRoom(room) {
-  room.players.forEach((p, i) => { if (p.ws) send(p.ws, { t: 'room', me: i, room: view(room) }); });
+  room.players.forEach((p, i) => { if (p.ws) send(p.ws, { t: 'room', me: i, room: view(room, i) }); });
+}
+
+function dropRoom(room) {
+  if (room.sg && room.sg.timer) clearTimeout(room.sg.timer);
+  rooms.delete(room.code);
+  broadcastLobby();
+}
+
+// Nach jeder Schocken-Aktion: Auswertungsphase läuft nach 9 Sekunden von selbst weiter
+function afterSg(room) {
+  const sg = room.sg;
+  if (sg && sg.phase === 'reveal' && !sg.timer) {
+    sg.timer = setTimeout(() => {
+      sg.timer = null;
+      if (!rooms.has(room.code)) return;
+      S.next(room);
+      afterSg(room);
+      sendRoom(room);
+      broadcastLobby();
+    }, 9000);
+  }
+  sendRoom(room);
 }
 
 function publicRooms() {
   return [...rooms.values()]
     .filter((r) => r.isPublic && r.state === 'lobby' && r.players.length < MAX_PLAYERS)
-    .map((r) => ({ code: r.code, name: r.name, count: r.players.length, max: MAX_PLAYERS }));
+    .map((r) => ({ code: r.code, name: r.name, type: r.type, count: r.players.length, max: MAX_PLAYERS }));
 }
 
 function sendLobby(c) { send(c.ws, { t: 'lobby', rooms: publicRooms() }); }
@@ -97,11 +122,12 @@ function removePlayer(room, token) {
   if (p.timer) clearTimeout(p.timer);
   if (room.state === 'playing') {
     p.left = true; p.ws = null;
-    if (active(room).length === 0) { rooms.delete(room.code); broadcastLobby(); return; }
+    if (active(room).length === 0) { dropRoom(room); return; }
+    if (room.type === 'schocken') { S.playerLeft(room, idx); afterSg(room); broadcastLobby(); return; }
     if (room.game.turn === idx) { room.game.turn = idx; nextTurnFrom(room, idx); }
   } else {
     room.players.splice(idx, 1);
-    if (room.players.length === 0) { rooms.delete(room.code); broadcastLobby(); return; }
+    if (room.players.length === 0) { dropRoom(room); return; }
     if (room.host === token) room.host = room.players[0].token;
   }
   sendRoom(room);
@@ -120,6 +146,20 @@ function handle(c, m) {
   const me = room ? room.players.findIndex((p) => p.token === c.token) : -1;
   const g = room && room.game;
 
+  if (room && room.type === 'schocken' && room.state === 'playing' && room.sg) {
+    const fns = {
+      roll: () => S.roll(room, me), hold: () => S.hold(room, me, m.i | 0), flip: () => S.flip(room, me),
+      done: () => S.done(room, me), skip: () => S.skip(room), next: () => { if (me >= 0) S.next(room); return null; }
+    };
+    if (fns[m.t]) {
+      const err = fns[m.t]();
+      if (err) send(c.ws, { t: 'err', msg: err });
+      afterSg(room);
+      if (room.state !== 'playing') broadcastLobby();
+      return;
+    }
+  }
+
   switch (m.t) {
     case 'ping': return;
 
@@ -128,7 +168,7 @@ function handle(c, m) {
       const code = newCode();
       const r = {
         code, name: String(m.roomName || '').trim().slice(0, 24) || `Raum von ${c.name}`,
-        isPublic: !!m.isPublic, host: c.token, state: 'lobby',
+        isPublic: !!m.isPublic, host: c.token, state: 'lobby', type: m.game === 'schocken' ? 'schocken' : 'kniffel', sg: null,
         players: [{ token: c.token, name: c.name, ws: c.ws, scores: {}, left: false }],
         game: { turn: 0, round: 1, dice: [0, 0, 0, 0, 0], held: [false, false, false, false, false], rolls: 0 }
       };
@@ -162,8 +202,10 @@ function handle(c, m) {
 
     case 'start': {
       if (!room || room.state !== 'lobby' || room.host !== c.token) return;
+      if (room.type === 'schocken' && room.players.length < 2) return send(c.ws, { t: 'err', msg: 'Für Schocken braucht ihr mindestens 2 Spieler.' });
       room.state = 'playing';
       room.players.forEach((p) => { p.scores = {}; });
+      if (room.type === 'schocken') { S.init(room); afterSg(room); broadcastLobby(); return; }
       room.game = { turn: 0, round: 1, dice: [0, 0, 0, 0, 0], held: [false, false, false, false, false], rolls: 0 };
       sendRoom(room);
       broadcastLobby();
@@ -215,6 +257,7 @@ function handle(c, m) {
       room.players = room.players.filter((p) => !p.left);
       room.players.forEach((p) => { p.scores = {}; });
       room.state = 'lobby';
+      room.sg = null;
       room.game = { turn: 0, round: 1, dice: [0, 0, 0, 0, 0], held: [false, false, false, false, false], rolls: 0 };
       sendRoom(room);
       broadcastLobby();
