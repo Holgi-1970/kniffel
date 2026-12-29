@@ -77,7 +77,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .die.held .face{background:linear-gradient(145deg,#ffe9a3,#e8c35a)}
 .die .tag{position:absolute;left:0;right:0;bottom:calc(var(--s) * -.52);text-align:center;font-size:11px;color:var(--gold);font-weight:700;opacity:0;transition:.2s}
 .die.held .tag{opacity:1}
-#roll{margin-top:14px}
+#roll{margin-top:0}
 
 .pad{position:relative;margin:44px 2px 34px;padding:34px 0 8px;border-radius:6px 6px 0 0;background:linear-gradient(#f7f2e0,#f1e9cf);color:#2a2418;border-top:8px solid #b3392b;box-shadow:0 7px 0 -2px #e8dfbf,0 14px 0 -4px #d9cda6,0 24px 28px -2px #000b,inset 0 0 50px #c9b97a55}
 .pad::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;background:linear-gradient(90deg,#00000014,transparent 6%,transparent 94%,#0000000f)}
@@ -117,6 +117,43 @@ td.fresh{background:rgba(255,224,102,.45)}
 #over h2{margin-top:0;text-align:center;font-size:24px}
 .rk{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--line);font-size:17px}
 .rk.w{color:var(--gold);font-weight:800}
+
+/* ===== Spielbildschirm: alles auf einen Blick, ohne Scrollen ===== */
+#s-game{--s:clamp(30px,6.2vh,52px);--s:clamp(30px,6.2dvh,52px)}
+#s-game.on{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;padding:calc(6px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));overflow:hidden}
+#s-game .top{font-size:13px;flex:none;padding-right:16px}
+#s-game .top button{padding:2px 4px}
+#banner{font-size:16px;margin:4px 0 0;min-height:22px;flex:none}
+.stage{height:calc(var(--s) * 2.05);margin:10px 9px 6px;flex:none;gap:calc(var(--s) * .14)}
+.ctl{display:flex;gap:8px;flex:none;min-height:46px;margin:0 2px}
+.ctl .btn{margin-top:0;height:46px;padding:0 6px;font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#commit{flex:1.5}
+.pad{flex:1;min-height:0;display:flex;flex-direction:column;margin:30px 2px 16px;padding-top:26px}
+.holes{top:5px;height:18px}
+.rings{top:-22px}
+.ptitle{flex:none;padding:0 12px 2px}
+.ptitle b{font-size:17px;letter-spacing:4px}
+.ptitle span{font-size:10px}
+.tw{flex:1;min-height:0;overflow:auto;padding:0 6px 2px}
+#tbl{height:100%;min-height:300px;font-size:12.5px}
+#tbl th,#tbl td{padding:0 3px;height:auto;line-height:1.1}
+#tbl th{height:24px;font-size:11px}
+#tbl td:first-child,#tbl th:first-child{min-width:0;width:92px;padding-left:3px;font-size:12px;white-space:nowrap}
+#tbl tr.sum td{font-size:11px;height:auto}
+#tbl tr.tot td{font-size:16px;height:auto}
+.ink{height:16px;width:auto}
+@media (max-height:740px){
+  .ptitle{display:none}
+  .pad{padding-top:20px;margin-top:26px}
+  .holes{top:3px}
+  .stage{margin:8px 9px 4px}
+}
+@media (max-height:640px){
+  .rings,.holes{display:none}
+  .pad{margin-top:8px;padding-top:6px}
+  .ptitle{display:none}
+  .stage{margin-top:6px}
+}
 </style>
 </head>
 <body>
@@ -167,8 +204,11 @@ td.fresh{background:rgba(255,224,102,.45)}
   <div class="top"><span>Raum <b id="gCode"></b> · Runde <span id="gRound"></span>/13</span><button id="leave2">Verlassen</button></div>
   <div id="banner"></div>
   <div class="stage" id="stage"></div>
-  <button class="btn" id="roll">Würfeln</button>
-  <button class="btn sec" id="skip" style="display:none">Zug überspringen (Spieler offline)</button>
+  <div class="ctl">
+    <button class="btn" id="roll">Würfeln</button>
+    <button class="btn" id="commit" style="display:none"></button>
+    <button class="btn sec" id="skip" style="display:none">Zug überspringen (Spieler offline)</button>
+  </div>
   <div class="pad">
     <div class="rings"></div>
     <div class="holes"></div>
@@ -177,7 +217,6 @@ td.fresh{background:rgba(255,224,102,.45)}
     <div class="tear"></div>
   </div>
 </div>
-<div id="bar"><button class="btn" id="commit"></button></div>
 
 <div id="kn">KNIFFEL! 🎉</div>
 <div id="over"><div class="box">
@@ -212,7 +251,7 @@ setInterval(() => send({ t: 'ping' }), 25000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && (!ws || ws.readyState !== 1)) connect(); });
 
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
-function show(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); $('#bar').classList.remove('on'); }
+function show(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));  }
 
 function handle(m) {
   if (m.t === 'err') return toast(m.msg);
@@ -363,7 +402,7 @@ function ink(v, key, elapsed) {
   const str = String(v);
   let rot = 0; for (const ch of key) rot += ch.charCodeAt(0);
   rot = (rot % 7) - 3;
-  let h = `<svg class="ink" viewBox="-1 -1 ${str.length * 11 + 1} 18" height="22" width="${str.length * 13 + 2}" style="transform:rotate(${rot}deg)">`;
+  let h = `<svg class="ink" viewBox="-1 -1 ${str.length * 11 + 1} 18" style="transform:rotate(${rot}deg)">`;
   [...str].forEach((ch, i) => {
     const anim = elapsed == null ? '' : ` class="w" style="animation-delay:${(i * 0.42 - elapsed / 1000).toFixed(3)}s"`;
     h += `<path${anim} pathLength="1" transform="translate(${i * 11} 0)" d="${DG[ch]}"/>`;
@@ -392,7 +431,7 @@ function renderGame(old) {
   const roll = $('#roll');
   roll.style.display = myTurn ? 'block' : 'none';
   roll.disabled = g.rolls >= 3;
-  roll.textContent = g.rolls === 0 ? 'Würfeln' : (g.rolls >= 3 ? 'Keine Würfe mehr' : `Nochmal würfeln (noch ${3 - g.rolls})`);
+  roll.textContent = g.rolls === 0 ? 'Würfeln' : (g.rolls >= 3 ? 'Keine Würfe mehr' : `Würfeln · noch ${3 - g.rolls}`);
   const offline = room.state === 'playing' && (!cur.connected || cur.left) && !myTurn;
   $('#skip').style.display = offline ? 'block' : 'none';
 
@@ -407,7 +446,7 @@ function renderTable(myTurn) {
   const g = room.game;
   const canPick = myTurn && g.rolls > 0;
   let h = '<tr><th></th>' + room.players.map((p, i) =>
-    `<th class="${i === g.turn && room.state === 'playing' ? 'cur' : ''}">${i === g.turn && room.state === 'playing' ? '🎲 ' : ''}${esc(p.name.slice(0, 8))}${p.connected && !p.left ? '' : ' ⚠'}</th>`).join('') + '</tr>';
+    `<th class="${i === g.turn && room.state === 'playing' ? 'cur' : ''}">${i === g.turn && room.state === 'playing' ? '🎲 ' : ''}${esc(p.name.slice(0, room.players.length > 4 ? 5 : 8))}${p.connected && !p.left ? '' : ' ⚠'}</th>`).join('') + '</tr>';
   const row = (c) => {
     let r = `<tr><td>${R.LABEL[c]}</td>`;
     room.players.forEach((p, i) => {
@@ -426,8 +465,7 @@ function renderTable(myTurn) {
     return r + '</tr>';
   };
   R.UPPER.forEach((c) => { h += row(c); });
-  h += '<tr class="sum"><td>Summe oben</td>' + room.players.map((p) => `<td>${p.upper}/63</td>`).join('') + '</tr>';
-  h += '<tr class="sum"><td>Bonus +35</td>' + room.players.map((p) => `<td>${p.bonus ? '✓ 35' : '–'}</td>`).join('') + '</tr>';
+  h += '<tr class="sum"><td>Oben · Bonus 35</td>' + room.players.map((p) => `<td>${p.upper}/63${p.bonus ? ' ✓' : ''}</td>`).join('') + '</tr>';
   R.CATS.slice(6).forEach((c) => { h += row(c); });
   h += '<tr class="tot"><td>Gesamt</td>' + room.players.map((p) => `<td>${p.total}</td>`).join('') + '</tr>';
   $('#tbl').innerHTML = h;
@@ -442,13 +480,13 @@ $('#tbl').onclick = (e) => {
 
 function renderBar(myTurn) {
   const g = room.game;
-  const bar = $('#bar');
+  const c = $('#commit');
   if (myTurn && g.rolls > 0 && sel) {
-    $('#commit').textContent = `${R.LABEL[sel]} eintragen: ${R.calc(sel, g.dice)} Punkte`;
-    bar.classList.add('on');
-  } else bar.classList.remove('on');
+    c.textContent = `✓ ${R.LABEL[sel]}: ${R.calc(sel, g.dice)}`;
+    c.style.display = 'block';
+  } else c.style.display = 'none';
 }
-$('#commit').onclick = () => { if (sel) { send({ t: 'score', cat: sel }); sel = null; $('#bar').classList.remove('on'); } };
+$('#commit').onclick = () => { if (sel) { send({ t: 'score', cat: sel }); sel = null; $('#commit').style.display = 'none'; } };
 
 function renderOver() {
   const ov = $('#over');
