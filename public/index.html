@@ -119,12 +119,13 @@ td.fresh{background:rgba(255,224,102,.45)}
 .rk.w{color:var(--gold);font-weight:800}
 
 /* ===== Spielbildschirm: alles auf einen Blick, ohne Scrollen ===== */
-#s-game{--s:clamp(30px,6.2vh,52px);--s:clamp(30px,6.2dvh,52px)}
-#s-game.on{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;padding:calc(6px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));overflow:hidden}
-#s-game .top{font-size:13px;flex:none;padding-right:16px}
-#s-game .top button{padding:2px 4px}
+/* gscreen = Kniffel- und Schocken-Spielbildschirm */
+.gscreen{--s:clamp(30px,6.2vh,52px);--s:clamp(30px,6.2dvh,52px)}
+.gscreen.on{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;padding:calc(6px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));overflow:hidden}
+.gscreen .top{font-size:13px;flex:none;padding-right:16px}
+.gscreen .top button{padding:2px 4px}
 #banner{font-size:16px;margin:4px 0 0;min-height:22px;flex:none}
-.stage{height:calc(var(--s) * 2.05);margin:10px 9px 6px;flex:none;gap:calc(var(--s) * .14)}
+.stage{height:calc(var(--s) * 2.05);margin:10px 9px 16px;flex:none;gap:calc(var(--s) * .14)}
 .ctl{display:flex;gap:8px;flex:none;min-height:46px;margin:0 2px}
 .ctl .btn{margin-top:0;height:46px;padding:0 6px;font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #commit{flex:1.5}
@@ -146,7 +147,7 @@ td.fresh{background:rgba(255,224,102,.45)}
   .ptitle{display:none}
   .pad{padding-top:20px;margin-top:26px}
   .holes{top:3px}
-  .stage{margin:8px 9px 4px}
+  .stage{margin:8px 9px 15px}
 }
 @media (max-height:640px){
   .rings,.holes{display:none}
@@ -154,6 +155,42 @@ td.fresh{background:rgba(255,224,102,.45)}
   .ptitle{display:none}
   .stage{margin-top:6px}
 }
+
+/* ===== Lobby: Spielauswahl ===== */
+.gsel{display:flex;gap:8px;margin-bottom:10px}
+.gsel button{flex:1;padding:12px 6px;border-radius:12px;background:var(--card2);color:var(--mut);font-weight:700;font-size:15px;border:2px solid transparent}
+.gsel button.on{background:#3a4a2c;color:var(--gold);border-color:var(--gold)}
+#rules{display:none;font-size:13px;color:var(--mut);line-height:1.5}
+/* ===== Schocken ===== */
+#s-schock{--s:clamp(40px,9.5vh,78px);--s:clamp(40px,9.5dvh,78px)}
+@media (max-height:640px){#s-schock{--s:clamp(36px,8dvh,60px)}}
+#sBanner{text-align:center;font-weight:700;font-size:15px;margin:4px 0 0;min-height:40px;display:flex;align-items:center;justify-content:center;flex:none;line-height:1.2}
+#sBanner.me{color:var(--gold)}
+.die .qm{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:calc(var(--s) * .6);font-weight:900;color:#fff;text-shadow:0 2px 6px #000a;pointer-events:none}
+.die.hid .qm{display:flex}
+.die.hid{opacity:.55;filter:grayscale(.3) brightness(.7)}
+#sCtl .btn{flex:1}
+#sRoll{flex:1.5}
+.stack{display:flex;align-items:center;gap:10px;padding:0 12px 4px;flex:none}
+.stack svg{filter:drop-shadow(0 2px 2px #0006);transform:rotate(-8deg)}
+.stack b{font-family:Georgia,serif;font-size:15px;color:#4a3d22;display:block}
+.stack small{color:#8a7b52;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+#sTbl{width:100%;font-size:12.5px;border-collapse:separate;border-spacing:0}
+#sTbl th{font-size:11px;height:22px;position:static}
+#sTbl td{padding:3px 4px;height:34px;line-height:1.1;text-align:left;border-right:0}
+#sTbl td:first-child,#sTbl th:first-child{position:static;width:82px;min-width:0;font-size:12.5px;border-right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:82px;background:transparent}
+#sTbl tr.cur td{background:rgba(255,222,100,.28)}
+#sTbl tr.lose td{background:rgba(179,57,43,.22)}
+#sTbl tr.win td{background:rgba(63,125,87,.2)}
+#sTbl tr.out td{opacity:.45}
+#sTbl small{display:block;font-size:10px;color:#8a7b52;font-weight:400;font-family:system-ui,sans-serif}
+.mn{display:inline-block;width:19px;height:19px;line-height:19px;text-align:center;border-radius:5px;background:#fffdf2;border:1px solid #cdbf95;font-weight:800;font-size:12px;margin-right:3px;color:#222}
+.mn.one{color:#c0300f}
+.dks{display:flex;gap:2px;align-items:center;flex-wrap:nowrap}
+.dks i{display:block;width:11px;height:11px;border-radius:50%;border:1px dashed #cbbd8d;flex:none}
+.dks i.on{border:1px solid #8a5a2b;background:radial-gradient(circle,#d8b07a 52%,#b3392b 55% 70%,#d8b07a 73%)}
+.dks b{font-size:12px;margin-left:3px;color:#4a3d22}
+.dks em{font-style:normal;font-weight:800;color:#b3392b;font-size:11px;margin-left:3px}
 </style>
 </head>
 <body>
@@ -174,6 +211,7 @@ td.fresh{background:rgba(255,224,102,.45)}
   <h1>Lobby</h1>
   <h2>Neuen Raum erstellen</h2>
   <div class="card">
+    <div class="gsel" id="gameSel"><button data-g="kniffel" class="on">🎲 Kniffel</button><button data-g="schocken">🥃 Schocken</button></div>
     <input type="text" id="roomName" maxlength="24" placeholder="Raumname (optional)" autocomplete="off">
     <label class="chk"><input type="checkbox" id="isPublic" checked> In der Liste für alle sichtbar</label>
     <button class="btn" id="create" style="margin-top:0">Raum erstellen</button>
@@ -195,12 +233,13 @@ td.fresh{background:rgba(255,224,102,.45)}
   <button class="btn sec" id="share">Einladungslink teilen</button>
   <h2>Spieler</h2>
   <div class="card" id="plist"></div>
+  <div class="card" id="rules"></div>
   <button class="btn" id="start">Spiel starten</button>
   <p class="sub" id="waitHint" style="text-align:center;margin-top:12px"></p>
 </div>
 
 <!-- Spiel -->
-<div class="screen" id="s-game">
+<div class="screen gscreen" id="s-game">
   <div class="top"><span>Raum <b id="gCode"></b> · Runde <span id="gRound"></span>/13</span><button id="leave2">Verlassen</button></div>
   <div id="banner"></div>
   <div class="stage" id="stage"></div>
@@ -214,6 +253,28 @@ td.fresh{background:rgba(255,224,102,.45)}
     <div class="holes"></div>
     <div class="ptitle"><b>KNIFFEL</b><span>Spielblock</span></div>
     <div class="tw"><table id="tbl"></table></div>
+    <div class="tear"></div>
+  </div>
+</div>
+
+
+<!-- Schocken -->
+<div class="screen gscreen" id="s-schock">
+  <div class="top"><span>Raum <b id="sCode"></b> · <span id="sHalf"></span></span><button id="leave4">Verlassen</button></div>
+  <div id="sBanner"></div>
+  <div class="stage" id="sStage"></div>
+  <div class="ctl" id="sCtl">
+    <button class="btn" id="sRoll">Würfeln</button>
+    <button class="btn sec" id="sFlip" style="display:none">6 → 1</button>
+    <button class="btn" id="sDone" style="display:none">Fertig</button>
+    <button class="btn" id="sNext" style="display:none">Weiter</button>
+    <button class="btn sec" id="sSkip" style="display:none">Zug überspringen (Spieler offline)</button>
+  </div>
+  <div class="pad">
+    <div class="rings"></div>
+    <div class="holes"></div>
+    <div class="stack" id="sStack"></div>
+    <div class="tw"><table id="sTbl"></table></div>
     <div class="tear"></div>
   </div>
 </div>
@@ -268,6 +329,7 @@ function handle(m) {
 /* ---------- Name & Lobby ---------- */
 function init() {
   buildDice();
+  sSet = makeDiceSet($('#sStage'), 3, (i) => { const g = room && room.sg; if (g && g.phase === 'throw' && g.order[g.pos] === me && g.throws > 0 && g.throws < g.maxThrows) send({ t: 'hold', i }); });
   if (name) $('#who').textContent = name; else show('s-name');
   connect();
 }
@@ -283,15 +345,15 @@ $('#chgName').onclick = () => { $('#nameIn').value = name; show('s-name'); };
 function renderLobby(list) {
   $('#who').textContent = name;
   $('#roomList').innerHTML = list.length
-    ? list.map((r) => `<button class="r" data-c="${r.code}"><span><b>${esc(r.name)}</b><br><small>Code ${r.code}</small></span><span>${r.count}/${r.max} 👥</span></button>`).join('')
+    ? list.map((r) => `<button class="r" data-c="${r.code}"><span><b>${esc(r.name)}</b><br><small>${r.type === 'schocken' ? '🥃 Schocken' : '🎲 Kniffel'} · Code ${r.code}</small></span><span>${r.count}/${r.max} 👥</span></button>`).join('')
     : '<div class="empty">Gerade ist kein offener Raum da.<br>Erstelle einfach einen!</div>';
 }
 $('#roomList').onclick = (e) => { const b = e.target.closest('.r'); if (b) send({ t: 'join', code: b.dataset.c }); };
-$('#create').onclick = () => send({ t: 'create', roomName: $('#roomName').value, isPublic: $('#isPublic').checked });
+$('#create').onclick = () => send({ t: 'create', roomName: $('#roomName').value, isPublic: $('#isPublic').checked, game: selGame });
 $('#joinCode').onclick = () => { const c = $('#codeIn').value.trim(); if (c.length === 4) send({ t: 'join', code: c }); else toast('Der Code hat 4 Buchstaben'); };
 $('#codeIn').onkeydown = (e) => { if (e.key === 'Enter') $('#joinCode').click(); };
-['#leave1', '#leave2', '#leave3'].forEach((s) => $(s).onclick = () => {
-  if (s === '#leave2' && !confirm('Spiel wirklich verlassen?')) return;
+['#leave1', '#leave2', '#leave3', '#leave4'].forEach((s) => $(s).onclick = () => {
+  if ((s === '#leave2' || s === '#leave4') && !confirm('Spiel wirklich verlassen?')) return;
   send({ t: 'leave' });
 });
 
@@ -299,20 +361,28 @@ $('#codeIn').onkeydown = (e) => { if (e.key === 'Enter') $('#joinCode').click();
 function onRoom(r, i) {
   const old = room;
   room = r; me = i;
-  if (r.state === 'lobby') { shown.clear(); tableReady = false; renderWait(); show('s-room'); prev.state = 'lobby'; return; }
+  if (r.state === 'lobby') { shown.clear(); tableReady = false; sprev.sig = ''; renderWait(); show('s-room'); prev.state = 'lobby'; $('#over').classList.remove('on'); return; }
+  if (r.type === 'schocken') {
+    if (!$('#s-schock').classList.contains('on')) show('s-schock');
+    renderSchock(); prev.state = r.state; return;
+  }
   if (!old || prev.state === 'lobby' || !$('#s-game').classList.contains('on')) { show('s-game'); }
   renderGame(old);
   prev.state = r.state;
 }
 
 function renderWait() {
-  $('#rName').textContent = room.name;
+  const sch = room.type === 'schocken';
+  $('#rName').textContent = (sch ? '🥃 ' : '🎲 ') + room.name;
+  $('#rules').style.display = sch ? 'block' : 'none';
+  $('#rules').innerHTML = sch ? SG_RULES : '';
   $('#rCode').textContent = room.code;
   $('#plist').innerHTML = room.players.map((p, i) =>
     `<div class="pl"><span>${i === room.host ? '👑 ' : ''}${esc(p.name)}${i === me ? ' (du)' : ''}</span><span>${p.connected ? '🟢' : '⚪'}</span></div>`).join('');
   const host = me === room.host;
   $('#start').style.display = host ? 'block' : 'none';
-  $('#waitHint').textContent = host ? 'Du kannst auch allein zum Üben starten.' : 'Warte, bis der Gastgeber das Spiel startet …';
+  $('#start').disabled = sch && room.players.length < 2;
+  $('#waitHint').textContent = sch && room.players.length < 2 ? 'Für Schocken braucht ihr mindestens 2 Spieler.' : (host ? (sch ? '' : 'Du kannst auch allein zum Üben starten.') : 'Warte, bis der Gastgeber das Spiel startet …');
 }
 $('#start').onclick = () => send({ t: 'start' });
 $('#share').onclick = async () => {
@@ -500,6 +570,147 @@ function renderOver() {
   setTimeout(() => ov.classList.add('on'), 1200); // erst nach der Wurf-Animation
 }
 $('#again').onclick = () => send({ t: 'rematch' });
+
+/* ---------- Schocken ---------- */
+let selGame = 'kniffel';
+document.querySelectorAll('#gameSel button').forEach((b) => b.onclick = () => {
+  selGame = b.dataset.g;
+  document.querySelectorAll('#gameSel button').forEach((x) => x.classList.toggle('on', x === b));
+});
+const SG_RULES = '<b>So wird Schocken gespielt</b><br>3 Würfel, bis zu 3 Würfe, 12 Deckel (Kabils Büdchen). Der erste Spieler einer Runde bestimmt mit seinen Würfen, wie oft die anderen höchstens würfeln dürfen. Würfel antippen = zur Seite legen. Zwei Sechsen: einen davon auf Eins drehen (6 → 1).<br><b>Rangfolge:</b> Schock out (1-1-1), Schock (1-1-x), Pasch, Straße, dann nach Augenzahl. Bei Gleichstand gewinnt, wer weniger Würfe brauchte, danach wer früher dran war.<br><b>Deckel:</b> Der Verlierer der Runde bekommt Schock x = x Deckel, Pasch 3, Straße 2, sonst 1. Wer alle 12 hat, verliert die Hälfte. Verliert zweimal derselbe, verliert er das Spiel, sonst gibt es ein Finale.';
+const HALF = { 1: '1. Hälfte', 2: '2. Hälfte', final: 'Finale' };
+
+function faceHTML() {
+  let f = '';
+  for (let v = 1; v <= 6; v++) f += `<div class="face f${v}">` + [0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => `<i class="${PIPS[v].includes(k) ? 'p' : ''}"></i>`).join('') + '</div>';
+  return f;
+}
+function makeDiceSet(stage, n, onclick) {
+  const set = { els: [], spin: [] };
+  stage.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div');
+    d.className = 'die';
+    d.innerHTML = `<div class="hop"><div class="cube">${faceHTML()}</div></div><div class="tag">BEHALTEN</div><div class="qm">?</div>`;
+    d.onclick = () => onclick(i);
+    stage.appendChild(d);
+    set.els.push(d); set.spin.push({ x: 0, y: 0 });
+    setCubeGen(set, i, 1, false);
+  }
+  return set;
+}
+function setCubeGen(set, i, v, animate) {
+  const [rx, ry] = FACE[v];
+  const s = set.spin[i];
+  if (animate) { s.x += 360 * (1 + Math.floor(Math.random() * 2)); s.y += 360 * (1 + Math.floor(Math.random() * 2)); }
+  set.els[i].querySelector('.cube').style.transform = `rotateX(${rx + s.x}deg) rotateY(${ry + s.y}deg)`;
+}
+function coasterSVG(size) {
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}"><defs><path id="cpath" d="M16 50a34 34 0 1 1 68 0a34 34 0 1 1 -68 0"/></defs>
+<circle cx="50" cy="50" r="48" fill="#d8b07a" stroke="#8a5a2b" stroke-width="3"/><circle cx="50" cy="50" r="42" fill="none" stroke="#b3392b" stroke-width="2.5"/>
+<text font-size="10.5" font-weight="800" fill="#4a2a10" font-family="Georgia,serif"><textPath href="#cpath" textLength="205" lengthAdjust="spacing">KABILS BÜDCHEN · KABILS</textPath></text>
+<text x="50" y="60" text-anchor="middle" font-size="26">🥃</text></svg>`;
+}
+
+let sSet = null;
+let sprev = { sig: '', held: [false, false, false], throws: 0, pos: -1, round: 0 };
+
+function renderSchock() {
+  const sg = room.sg;
+  const c = sg.order[sg.pos];
+  const myTurn = sg.phase === 'throw' && c === me;
+  const nm = (i) => room.players[i].name;
+  $('#sCode').textContent = room.code;
+  $('#sHalf').textContent = HALF[sg.half] + ' · Runde ' + sg.round;
+  $('#sStack').innerHTML = coasterSVG(46) + `<div><b>Stapel: ${sg.pot} Deckel</b><small>Kabils Büdchen</small></div>`;
+
+  // Ansage
+  let b = '', cls = '';
+  if (sg.phase === 'over' || room.state === 'finished') b = sg.over && sg.over.abort ? 'Zu wenige Spieler, das Spiel ist beendet.' : '💀 ' + nm(sg.over.loser) + ' verliert das Spiel!';
+  else if (sg.phase === 'reveal') {
+    const rv = sg.reveal;
+    b = rv.gameOver ? `💀 ${nm(rv.loser)} verliert das Finale (${rv.label})`
+      : rv.halfOver ? `💀 ${nm(rv.loser)} verliert die Hälfte! Bester Wurf: ${rv.label}`
+      : `${nm(rv.loser)} bekommt ${rv.n} Deckel · bester Wurf: ${rv.label}`;
+  } else if (myTurn) {
+    cls = 'me';
+    b = sg.throws === 0 ? `🎲 Du bist dran! Bis zu ${sg.maxThrows} Würfe` : (sg.throws < sg.maxThrows ? 'Würfel antippen = behalten' : 'Keine Würfe mehr: bitte „Fertig“');
+  } else {
+    const p = room.players[c];
+    b = !p.connected || p.left ? `${p.name} ist offline` : `${p.name} würfelt …` + (sg.throws ? ` (Wurf ${sg.throws})` : '');
+  }
+  const bn = $('#sBanner'); bn.textContent = b; bn.className = cls;
+
+  // Würfel
+  const vals = sg.phase === 'reveal' && sg.results[sg.reveal.loser] && sg.results[sg.reveal.loser].dice ? sg.results[sg.reveal.loser].dice : sg.dice;
+  const sig = [sg.half, sg.round, sg.pos, sg.throws, sg.phase].join('|');
+  const anim = sig !== sprev.sig && (myTurn || sg.phase === 'reveal');
+  for (let k = 0; k < 3; k++) {
+    const v = vals[k], el = sSet.els[k];
+    el.classList.toggle('rolled', v > 0);
+    el.classList.toggle('hid', v === 0 && sg.phase === 'throw' && sg.throws > 0 && !myTurn);
+    el.classList.toggle('held', sg.phase === 'throw' && !!sg.held[k] && v > 0 && sg.throws > 0 && sg.throws < sg.maxThrows);
+    el.classList.toggle('mine', myTurn);
+    if (v > 0) {
+      const wasHeld = sprev.pos === sg.pos && sprev.round === sg.round && sg.phase === 'throw' && sprev.held[k] && sg.throws === sprev.throws + 1;
+      if (anim && !wasHeld) { el.classList.remove('throw'); void el.offsetWidth; el.classList.add('throw'); setCubeGen(sSet, k, v, true); }
+      else setCubeGen(sSet, k, v, false);
+    }
+  }
+  if (anim && navigator.vibrate) navigator.vibrate([20, 40, 20]);
+  sprev = { sig, held: sg.held.slice(), throws: sg.throws, pos: sg.pos, round: sg.round };
+
+  // Knöpfe
+  const left = sg.maxThrows - sg.throws;
+  $('#sRoll').style.display = myTurn ? 'block' : 'none';
+  $('#sRoll').disabled = left <= 0;
+  $('#sRoll').textContent = sg.throws === 0 ? 'Würfeln' : `Würfeln (${Math.max(left, 0)})`;
+  $('#sFlip').style.display = myTurn && sg.throws > 0 && sg.dice.filter((v) => v === 6).length >= 2 ? 'block' : 'none';
+  $('#sDone').style.display = myTurn && sg.throws > 0 ? 'block' : 'none';
+  $('#sNext').style.display = sg.phase === 'reveal' ? 'block' : 'none';
+  const cp = room.players[c];
+  $('#sSkip').style.display = sg.phase === 'throw' && !myTurn && cp && (!cp.connected || cp.left) ? 'block' : 'none';
+
+  // Tabelle
+  let h = '<tr><th>Spieler</th><th>Wurf</th><th>Deckel</th></tr>';
+  room.players.forEach((p, i) => {
+    const inRound = sg.order.includes(i);
+    const res = sg.results[i];
+    const rv = sg.phase === 'reveal' ? sg.reveal : null;
+    let w = '–';
+    if (res && res.dice) w = res.dice.map((d) => `<span class="mn${d === 1 ? ' one' : ''}">${d}</span>`).join('') + `<small>${esc(res.label)}</small>`;
+    else if (res) w = `✓ <small>${res.throws} Wurf${res.throws > 1 ? 'e' : ''}</small>`;
+    else if (sg.phase === 'throw' && c === i) w = '🎲 …';
+    const n = sg.chips[i] || 0;
+    const dots = Array.from({ length: 12 }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('');
+    const lost = sg.halfLosers.filter((x) => x === i).length;
+    const cl = [sg.phase === 'throw' && c === i ? 'cur' : '', rv && rv.loser === i ? 'lose' : '', rv && rv.winner === i && rv.winner !== rv.loser ? 'win' : '', !inRound || p.left ? 'out' : ''].join(' ');
+    h += `<tr class="${cl}"><td>${esc(p.name)}${p.connected && !p.left ? '' : ' ⚠'}${'💀'.repeat(lost)}</td><td>${w}</td><td><div class="dks">${dots}<b>${n}</b>${rv && rv.loser === i && rv.n ? `<em>+${rv.n}</em>` : ''}</div></td></tr>`;
+  });
+  $('#sTbl').innerHTML = h;
+  renderSOver();
+}
+$('#sRoll').onclick = () => send({ t: 'roll' });
+$('#sFlip').onclick = () => send({ t: 'flip' });
+$('#sDone').onclick = () => send({ t: 'done' });
+$('#sNext').onclick = () => send({ t: 'next' });
+$('#sSkip').onclick = () => send({ t: 'skip' });
+
+function renderSOver() {
+  const ov = $('#over'), sg = room.sg;
+  if (room.state !== 'finished') return ov.classList.remove('on');
+  const nm = (i) => room.players[i].name;
+  $('#ovT').textContent = sg.over && sg.over.abort ? 'Spiel beendet' : `💀 ${nm(sg.over.loser)} verliert!`;
+  $('#ovList').innerHTML = sg.halfLosers.length
+    ? sg.halfLosers.map((l, k) => `<div class="rk"><span>${k + 1}. Hälfte verloren</span><span>${esc(nm(l))}</span></div>`).join('')
+      + (sg.finalists ? `<div class="rk"><span>Finale verloren</span><span>${esc(nm(sg.over.loser))}</span></div>` : '')
+    : '';
+  const host = me === room.host;
+  $('#again').style.display = host ? 'block' : 'none';
+  $('#ovHint').textContent = host ? '' : 'Der Gastgeber kann eine neue Runde starten.';
+  setTimeout(() => { if (room && room.state === 'finished') ov.classList.add('on'); }, 700);
+}
+
 
 init();
 </script>
