@@ -211,7 +211,7 @@ td.fresh{background:rgba(255,224,102,.45)}
   <h1>Lobby</h1>
   <h2>Neuen Raum erstellen</h2>
   <div class="card">
-    <div class="gsel" id="gameSel"><button data-g="kniffel" class="on">🎲 Kniffel</button><button data-g="schocken">🥃 Schocken</button></div>
+    <div class="gsel" id="gameSel"><button data-g="kniffel" class="on">🎲 Kniffel</button><button data-g="schocken">🍺 Schocken</button></div>
     <input type="text" id="roomName" maxlength="24" placeholder="Raumname (optional)" autocomplete="off">
     <label class="chk"><input type="checkbox" id="isPublic" checked> In der Liste für alle sichtbar</label>
     <button class="btn" id="create" style="margin-top:0">Raum erstellen</button>
@@ -345,7 +345,7 @@ $('#chgName').onclick = () => { $('#nameIn').value = name; show('s-name'); };
 function renderLobby(list) {
   $('#who').textContent = name;
   $('#roomList').innerHTML = list.length
-    ? list.map((r) => `<button class="r" data-c="${r.code}"><span><b>${esc(r.name)}</b><br><small>${r.type === 'schocken' ? '🥃 Schocken' : '🎲 Kniffel'} · Code ${r.code}</small></span><span>${r.count}/${r.max} 👥</span></button>`).join('')
+    ? list.map((r) => `<button class="r" data-c="${r.code}"><span><b>${esc(r.name)}</b><br><small>${r.type === 'schocken' ? '🍺 Schocken' : '🎲 Kniffel'} · Code ${r.code}</small></span><span>${r.count}/${r.max} 👥</span></button>`).join('')
     : '<div class="empty">Gerade ist kein offener Raum da.<br>Erstelle einfach einen!</div>';
 }
 $('#roomList').onclick = (e) => { const b = e.target.closest('.r'); if (b) send({ t: 'join', code: b.dataset.c }); };
@@ -373,7 +373,7 @@ function onRoom(r, i) {
 
 function renderWait() {
   const sch = room.type === 'schocken';
-  $('#rName').textContent = (sch ? '🥃 ' : '🎲 ') + room.name;
+  $('#rName').textContent = (sch ? '🍺 ' : '🎲 ') + room.name;
   $('#rules').style.display = sch ? 'block' : 'none';
   $('#rules').innerHTML = sch ? SG_RULES : '';
   $('#rCode').textContent = room.code;
@@ -609,7 +609,7 @@ function coasterSVG(size) {
   return `<svg viewBox="0 0 100 100" width="${size}" height="${size}"><defs><path id="cpath" d="M16 50a34 34 0 1 1 68 0a34 34 0 1 1 -68 0"/></defs>
 <circle cx="50" cy="50" r="48" fill="#d8b07a" stroke="#8a5a2b" stroke-width="3"/><circle cx="50" cy="50" r="42" fill="none" stroke="#b3392b" stroke-width="2.5"/>
 <text font-size="10.5" font-weight="800" fill="#4a2a10" font-family="Georgia,serif"><textPath href="#cpath" textLength="205" lengthAdjust="spacing">KABILS BÜDCHEN · KABILS</textPath></text>
-<text x="50" y="60" text-anchor="middle" font-size="26">🥃</text></svg>`;
+<g transform="translate(50 50)"><path d="M-3.2 -22h6.4v4l.8 3.5c1.6 2.2 4 4.3 4 8.5v22.5c0 1.8-1.4 3.2-3.2 3.2h-9.6c-1.8 0-3.2-1.4-3.2-3.2v-22.5c0-4.2 2.4-6.3 4-8.5l.8-3.5z" fill="#6b3a12" stroke="#2e1706" stroke-width="1.2"/><rect x="-3.8" y="-24.5" width="7.6" height="3.4" rx="1" fill="#c0392b" stroke="#2e1706" stroke-width=".8"/><rect x="-7.4" y="-2" width="14.8" height="13" rx="1" fill="#f4ead0" stroke="#2e1706" stroke-width=".8"/><rect x="-7.4" y="-2" width="14.8" height="3.2" fill="#c0392b"/><circle cx="0" cy="6" r="2.6" fill="#c0392b"/><path d="M-6 -12c.5 3-.5 6 0 9" stroke="#e9b878" stroke-width="1.2" fill="none" opacity=".6"/></g></svg>`;
 }
 
 let sSet = null;
