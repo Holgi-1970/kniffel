@@ -49,6 +49,50 @@ function resetTurn(room) {
   room.game.rolls = 0;
 }
 
+
+// ---- Bestenliste (wird in data/stats.json gespeichert) ----
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const STATS_FILE = path.join(DATA_DIR, 'stats.json');
+let stats = { kniffel: {}, schocken: {} };
+try { stats = Object.assign(stats, JSON.parse(fs.readFileSync(STATS_FILE, 'utf8'))); } catch (e) { /* noch keine Datei */ }
+let saveTimer = null;
+function saveStats() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(STATS_FILE, JSON.stringify(stats)); } catch (e) { console.error('Stats nicht gespeichert:', e.message); }
+  }, 500);
+}
+function entry(game, name) {
+  const key = name.trim().toLowerCase();
+  const e = stats[game][key] || (stats[game][key] = { name, played: 0, wins: 0, lost: 0, best: 0 });
+  e.name = name;
+  return e;
+}
+// Zählt ein beendetes Spiel genau einmal
+function record(room) {
+  if (room.state !== 'finished' || room.recorded) return;
+  room.recorded = true;
+  const pl = room.players.filter((p) => !p.left);
+  if (room.type === 'schocken') {
+    const o = room.sg && room.sg.over;
+    if (!o || o.abort || pl.length < 2) return;
+    room.players.forEach((p, i) => { if (!p.left) { const e = entry('schocken', p.name); e.played++; if (i === o.loser) e.lost++; } });
+  } else {
+    if (pl.length < 2) return;
+    const tot = pl.map((p) => R.totals(p.scores).total);
+    const top = Math.max(...tot);
+    pl.forEach((p, i) => { const e = entry('kniffel', p.name); e.played++; if (tot[i] === top) e.wins++; if (tot[i] > e.best) e.best = tot[i]; });
+  }
+  saveStats();
+}
+function board() {
+  const k = Object.values(stats.kniffel).sort((a, b) => b.wins - a.wins || b.best - a.best || a.played - b.played).slice(0, 10)
+    .map((e) => ({ name: e.name, played: e.played, wins: e.wins, best: e.best }));
+  const s = Object.values(stats.schocken).sort((a, b) => (a.lost / a.played) - (b.lost / b.played) || b.played - a.played).slice(0, 10)
+    .map((e) => ({ name: e.name, played: e.played, lost: e.lost }));
+  return { kniffel: k, schocken: s };
+}
+
 function active(room) { return room.players.filter((p) => !p.left); }
 
 function view(room, i) {
@@ -65,6 +109,7 @@ function view(room, i) {
 }
 
 function sendRoom(room) {
+  if (room.state === 'finished' && !room.recorded) { record(room); broadcastLobby(); }
   room.players.forEach((p, i) => { if (p.ws) send(p.ws, { t: 'room', me: i, room: view(room, i) }); });
 }
 
@@ -96,7 +141,7 @@ function publicRooms() {
     .map((r) => ({ code: r.code, name: r.name, type: r.type, count: r.players.length, max: MAX_PLAYERS }));
 }
 
-function sendLobby(c) { send(c.ws, { t: 'lobby', rooms: publicRooms() }); }
+function sendLobby(c) { send(c.ws, { t: 'lobby', rooms: publicRooms(), board: board() }); }
 function broadcastLobby() { for (const c of clients.values()) if (!c.code && c.name) sendLobby(c); }
 
 function nextTurn(room) {
